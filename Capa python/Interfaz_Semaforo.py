@@ -1,5 +1,4 @@
 import tkinter as tk
-from tkinter import ttk
 import requests
 from PIL import Image, ImageTk
 import os
@@ -144,8 +143,16 @@ def refresh_status():
         routine_running = running
         if running:
             btn_routine.configure(text="Detener rutina", bg="#F44336", fg="white")
+            # Deshabilitar botones individuales cuando la rutina está activa
+            btn_green.configure(state="disabled")
+            btn_yellow.configure(state="disabled")
+            btn_red.configure(state="disabled")
         else:
             btn_routine.configure(text="Iniciar rutina", bg="#4CAF50", fg="white")
+            # Habilitar botones individuales cuando la rutina está inactiva
+            btn_green.configure(state="normal")
+            btn_yellow.configure(state="normal")
+            btn_red.configure(state="normal")
         
         # Cancelar cualquier trabajo de parpadeo existente si no estamos en fase de parpadeo
         if blink_job and phase not in ["GREEN_BLINK_ON", "GREEN_BLINK_OFF"]:
@@ -179,18 +186,33 @@ def refresh_status():
                 load_image("apagado")
 
 def toggle_green():
+    global routine_running
+    if routine_running:
+        status_var.set("No se puede modificar mientras la rutina está activa")
+        return
+    
     data = call_get("/led/verde/toggle")
     if data:
         btn_green.configure(text=f"Verde: {'ON' if data.get('state')=='on' else 'OFF'}")
         refresh_status()  # Actualizar imagen
 
 def toggle_yellow():
+    global routine_running
+    if routine_running:
+        status_var.set("No se puede modificar mientras la rutina está activa")
+        return
+    
     data = call_get("/led/amarillo/toggle")
     if data:
         btn_yellow.configure(text=f"Amarillo: {'ON' if data.get('state')=='on' else 'OFF'}")
         refresh_status()
 
 def toggle_red():
+    global routine_running
+    if routine_running:
+        status_var.set("No se puede modificar mientras la rutina está activa")
+        return
+    
     data = call_get("/led/rojo/toggle")
     if data:
         btn_red.configure(text=f"Rojo: {'ON' if data.get('state')=='on' else 'OFF'}")
